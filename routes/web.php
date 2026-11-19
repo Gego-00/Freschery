@@ -44,3 +44,18 @@ Route::group(['prefix' => 'users'], function () {
     Route::post('/settings/{id}', [App\Http\Controllers\Users\UsersController::class, 'updateUserSettings'])->name('users.settings.update')->middleware('auth');
     
 });
+
+//Admin panel
+
+Route::get('admin/login', [App\Http\Controllers\Admins\AdminsController::class, 'login'])->name('admins.login')->middleware('check.for.auth');
+Route::post('admin/login', [App\Http\Controllers\Admins\AdminsController::class, 'verifyLogin'])->name('verify.login');
+
+Route::group(['prefix' => 'admin', 'middleware' => 'auth:admin'], function () {
+
+    Route::get('/index', [App\Http\Controllers\Admins\AdminsController::class, 'index'])->name('admins.dashboard');
+
+    //Admins
+    Route::get('/all-admins', [App\Http\Controllers\Admins\AdminsController::class, 'displayAdmins'])->name('admins.all');
+    Route::get('/create-admins', [App\Http\Controllers\Admins\AdminsController::class, 'createAdmins'])->name('admins.create');
+    
+});

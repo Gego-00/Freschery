@@ -120,8 +120,8 @@ class AdminsController extends Controller
     
         $category = Category::find($id);
 
-        if(File::exists(public_path('assets/img/' . $deleteJob->image))){
-            File::delete(public_path('assets/img/' . $deleteJob->image));
+        if(File::exists(public_path('assets/img/' . $category->image))){
+            File::delete(public_path('assets/img/' . $category->image));
         }else{
             //dd('File does not exists.');
         }
@@ -130,6 +130,83 @@ class AdminsController extends Controller
 
         if($category) {
             return Redirect::route("categories.all")->with(['delete' => 'Category deleted successfully']);
+        }
+    }
+
+    public function displayProducts() {
+
+        $allProducts = Product::select()->orderBy('id', 'desc')->get();
+
+        return view('admins.all-products', compact('allProducts'));
+    }
+    
+    public function createProducts() {
+        
+        $allCategories = Category::all();
+        
+        return view('admins.create-products', compact('allCategories'));
+    }
+    
+    public function storeProducts(Request $request) {
+        
+        $destinationPath = 'assets/img/';
+        $myimage = $request->image->getClientOriginalName();
+        $request->image->move(public_path($destinationPath), $myimage);
+        
+        $storeProducts = Product::crete([
+            
+            "price" => $request->icon,
+            "name" => $request->name,
+            "description" => $request->description,
+            "category" => $request->category,
+            "exp_date" => $request->exp_date,
+            "image"=> $myimage
+        ]);
+        
+        if($storeProducts) {
+            return Redirect::route("products.all")->with(['success' => 'Product created successfully']);
+        }
+    }
+
+    public function deleteProducts($id) {
+    
+        $product = Product::find($id);
+
+        if(File::exists(public_path('assets/img/' . $product->image))){
+            File::delete(public_path('assets/img/' . $product->image));
+        }else{
+            //dd('File does not exists.');
+        }
+    
+        $product->delete(); 
+
+        if($product) {
+            return Redirect::route("products.all")->with(['delete' => 'Product was deleted successfully']);
+        }
+    }
+    
+    public function allOrders() {
+    
+        $allOrders = Order::select()->orderBy('id', 'desc')->get();
+    
+        return view('admins.all-orders', compact('allOrders'));
+    }
+
+    public function editOrders($id) {
+        
+        $order = Order::find($id);
+        
+        return view ('admins.edit-orders', compact('order'));
+    }
+
+    public function updateOrders(Request $request, $id) {
+    
+        $order = Order::find($id);
+    
+        $order->update($request->all()); 
+
+        if($order) {
+            return Redirect::route("orders.all")->with(['update' => 'Order status has been updated successfully']);
         }
     }
 }
